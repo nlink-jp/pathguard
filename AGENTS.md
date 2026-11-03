@@ -31,7 +31,8 @@ pathguard/
 ├── anchor_test.go  # anchors, link targets, the name layer alone, Windows names, BenchmarkLocalCheck
 ├── testdata/runtime-lists.json   # copy of gem-agent/lagent's list + outbound verdicts
 ├── workdir/        # ADR-021: Resolver, NewResolver, Resolve/Validate, Local/OutboundPath,
-│                   #   Sensitive/SensitiveOutbound (no Resolver at hand)
+│                   #   Sensitive/SensitiveOutbound (no Resolver at hand);
+│                   #   writable_{unix,other}.go: access(2), or no check off Unix
 └── docs/{en,ja}/   # RFP
 ```
 
@@ -93,6 +94,12 @@ pathguard/
   `<work_dir>/<workspace_id>`, which may not exist yet. Validating `work_dir`
   alone let `work_dir=~/.config, workspace_id=gh` land in `~/.config/gh`. Each
   consumer's workspace manager takes it as a required constructor argument.
+- **`Validate` never writes.** Writability is `access(2)` (`writable_unix.go`);
+  on Windows it is not checked (`writable_other.go`). A probe file created and
+  removed by name after the judgement landed in refused places when a component
+  was swapped for a link (issue #1); `TestValidateNeverWritesIntoAProtectedPlaceWhileAComponentIsSwapped`
+  races that swap and watches the protected directory's mtime as well as its
+  entries — a probe removed again leaves no file but still moves the mtime.
 - **A NUL byte in a path is unresolvable.** C stops at the first NUL, so a
   judged Go string and the opened C string would differ.
 - **Nothing is cached, on purpose:** every place's forms and ancestors are

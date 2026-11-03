@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -221,6 +222,29 @@ func TestValidateRejectsAnUnwritableDirectory(t *testing.T) {
 	if err := os.Mkdir(dir, 0o500); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := r.Validate(dir); code(t, err) != CodeNotWritable {
+		t.Errorf("Validate = %v, want work_dir_not_writable", err)
+	}
+}
+
+// Creating an entry needs search permission as well as write: a directory the
+// server may write but not search takes no new file.
+func TestValidateRejectsADirectoryWithoutSearchPermission(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no search permission bit")
+	}
+	if os.Geteuid() == 0 {
+		t.Skip("root can write anywhere")
+	}
+	r, _ := resolver(t)
+	dir := filepath.Join(realTemp(t), "write-only")
+	if err := os.Mkdir(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(dir, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(dir, 0o700) })
 	if _, err := r.Validate(dir); code(t, err) != CodeNotWritable {
 		t.Errorf("Validate = %v, want work_dir_not_writable", err)
 	}

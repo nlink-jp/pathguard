@@ -326,6 +326,10 @@ one had the same cause, so they were fixed at the cause rather than one by one:
 - A verdict is a snapshot: a link created between the check and the open is not
   seen. Callers open the resolved path they checked and confine writes (`os.Root`,
   `O_NOFOLLOW`); the servers' own containment is where that race is closed.
+- The floor itself never writes where it refuses: `Validate` asks `access(2)`
+  whether `work_dir` takes a new entry instead of creating and removing a probe
+  file (issue #1). On Windows nothing is checked, so an unwritable
+  `work_dir` surfaces at the server's first write.
 - A hard link to a file inside a floor **directory** (e.g. `~/.ssh/id_rsa`) under
   another name, or a copy of a secret, is not detected by the Local policy.
 - On a filesystem with unstable inode numbers, identity can collide and refuse a

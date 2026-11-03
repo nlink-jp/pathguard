@@ -163,6 +163,14 @@ This is a floor, not a boundary.
   not seen. Open the resolved path the check was given, and confine writes with
   `os.Root` or `O_NOFOLLOW`; a server's own containment is where that race is
   closed.
+- **`Validate` writes nothing.** Whether `work_dir` takes a new entry is asked
+  of the kernel with `access(2)` (write and search permission, for the real
+  user ID). It used to create a probe file and remove it, by name, after
+  judging the directory by name; a path component swapped for a link in between
+  put the probe inside a refused place (issue #1). On Windows there is no such
+  question to ask without writing, so nothing is checked there: an unwritable
+  `work_dir` is found at the server's first write, not as
+  `work_dir_not_writable`.
 - A hard link to a file inside a credential directory, or to a `.env`, under
   another name, or a copy of a secret, is not detected by the Local policy: a
   directory is compared by its own identity, not by the files in it. A hard link

@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `workdir.Resolver.Validate` no longer writes into the directory it checks.
+  Writability was a probe file created and removed by name after the directory
+  had been judged by name, so a path component swapped for a link in between
+  put the probe inside a refused place — left behind, or created and removed
+  without a trace (issue #1). On Unix it is now `access(2)` with write and search
+  permission; a directory the server may write but not search is
+  `work_dir_not_writable` too. On Windows writability is not checked: an
+  unwritable `work_dir` is found at the server's first write.
+
 ## [0.3.0] - 2026-09-22
 
 ### Added

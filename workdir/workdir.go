@@ -328,20 +328,6 @@ func policyFor(build func(string, ...pathguard.Place) (pathguard.Policy, error))
 	return build(home, nonSystem(extra)...)
 }
 
-// writable reports whether this process can create an entry in dir. It is a
-// create-and-remove rather than an access(2) call: syscall.Access does not
-// exist on Windows, where these servers also build, and doing what the server
-// is about to do is the more honest test.
-func writable(dir string) error {
-	f, err := os.CreateTemp(dir, ".work_dir-check-*")
-	if err != nil {
-		return err
-	}
-	name := f.Name()
-	_ = f.Close()
-	return os.Remove(name)
-}
-
 // metaHint reads the work directory a runtime attached to the request. A present
 // but non-string value is an error rather than a silent miss: a runtime that sets
 // the key wrongly should hear about it once, not have every call fall through to
