@@ -198,7 +198,8 @@ func (r Resolver) Resolve(arg string, meta map[string]json.RawMessage) (string, 
 // Validate applies the closed list of checks, in order, and returns the
 // resolved path: no ~, absolute, no .. segment; it exists and is a directory
 // (it is not created — a typo must fail loudly); it is not a refused place; it
-// is writable.
+// is writable. Writability is asked with access(2) and nothing is written; off
+// Unix it is not checked (see writable).
 func (r Resolver) Validate(dir string) (string, error) {
 	if strings.HasPrefix(dir, "~") {
 		return "", newErr(CodeInvalid, "work_dir %q starts with ~: nothing expands it on this path — pass the absolute path", dir)

@@ -328,8 +328,15 @@ one had the same cause, so they were fixed at the cause rather than one by one:
   `O_NOFOLLOW`); the servers' own containment is where that race is closed.
 - The floor itself never writes where it refuses: `Validate` asks `access(2)`
   whether `work_dir` takes a new entry instead of creating and removing a probe
-  file (issue #1). On Windows nothing is checked, so an unwritable
-  `work_dir` surfaces at the server's first write.
+  file (issue #1). `access(2)` asks permission, not the operation, so a sandbox
+  rule that denies only creating files passes it. Off Unix nothing is checked,
+  so an unwritable `work_dir` surfaces at the server's first write; ADR-021's
+  closed list does not hold there.
+- **Not taken (issue #1):** probing through a handle opened once
+  (`os.OpenRoot`, or `O_DIRECTORY` with `F_GETPATH`). `os.Root` needs Go 1.24
+  and the module is `go 1.23`; and a probe through a handle still writes into a
+  refused place when the component is swapped before the open, unless the
+  opened handle itself is judged, which `Check` cannot do.
 - A hard link to a file inside a floor **directory** (e.g. `~/.ssh/id_rsa`) under
   another name, or a copy of a secret, is not detected by the Local policy.
 - On a filesystem with unstable inode numbers, identity can collide and refuse a

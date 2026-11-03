@@ -95,7 +95,9 @@ pathguard/
   alone let `work_dir=~/.config, workspace_id=gh` land in `~/.config/gh`. Each
   consumer's workspace manager takes it as a required constructor argument.
 - **`Validate` never writes.** Writability is `access(2)` (`writable_unix.go`);
-  on Windows it is not checked (`writable_other.go`). A probe file created and
+  off Unix — Windows, wasm, plan9 — it is not checked (`writable_other.go`), so
+  ADR-021's closed list does not hold there. `access(2)` asks permission, not
+  the operation: a sandbox that denies only file creation passes it. A probe file created and
   removed by name after the judgement landed in refused places when a component
   was swapped for a link (issue #1); `TestValidateNeverWritesIntoAProtectedPlaceWhileAComponentIsSwapped`
   races that swap and watches the protected directory's mtime as well as its

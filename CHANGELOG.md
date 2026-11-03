@@ -13,9 +13,16 @@ to [Semantic Versioning](https://semver.org/).
   had been judged by name, so a path component swapped for a link in between
   put the probe inside a refused place — left behind, or created and removed
   without a trace (issue #1). On Unix it is now `access(2)` with write and search
-  permission; a directory the server may write but not search is
-  `work_dir_not_writable` too. On Windows writability is not checked: an
-  unwritable `work_dir` is found at the server's first write.
+  permission, which asks permission rather than trying the operation: a sandbox
+  rule that denies only creating files passes it. Off Unix (Windows, wasm,
+  plan9) writability is no longer checked: an unwritable `work_dir` is found at
+  the server's first write, not as `work_dir_not_writable`.
+
+### Tests
+
+- A racing test swaps a `work_dir` component for a link to a protected place and
+  watches that place's entries and modification time; and a directory the
+  server may write but not search is held to `work_dir_not_writable`.
 
 ## [0.3.0] - 2026-09-22
 

@@ -167,10 +167,12 @@ This is a floor, not a boundary.
   of the kernel with `access(2)` (write and search permission, for the real
   user ID). It used to create a probe file and remove it, by name, after
   judging the directory by name; a path component swapped for a link in between
-  put the probe inside a refused place (issue #1). On Windows there is no such
-  question to ask without writing, so nothing is checked there: an unwritable
-  `work_dir` is found at the server's first write, not as
-  `work_dir_not_writable`.
+  put the probe inside a refused place (issue #1). `access(2)` asks permission,
+  not the operation: a sandbox rule that denies only creating files passes it,
+  and the server's first write is refused instead. Off Unix (Windows, wasm,
+  plan9) writability is not checked at all — Windows' ACL API is not wired up
+  and has not been measured — so an unwritable `work_dir` is found at the
+  server's first write, not as `work_dir_not_writable`.
 - A hard link to a file inside a credential directory, or to a `.env`, under
   another name, or a copy of a secret, is not detected by the Local policy: a
   directory is compared by its own identity, not by the files in it. A hard link
