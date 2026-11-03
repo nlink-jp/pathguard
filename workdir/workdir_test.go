@@ -214,6 +214,9 @@ func TestValidateRefusesEverySpellingOfARefusedPlace(t *testing.T) {
 }
 
 func TestValidateRejectsAnUnwritableDirectory(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("writability is not checked off Unix, and 0o500 does not make a Windows directory read-only")
+	}
 	if os.Geteuid() == 0 {
 		t.Skip("root can write anywhere")
 	}

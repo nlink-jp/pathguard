@@ -74,7 +74,9 @@ func TestValidateNeverWritesIntoAProtectedPlaceWhileAComponentIsSwapped(t *testi
 	}
 
 	// A probe created and removed again leaves no file, but it changes the
-	// directory's modification time: that is a write too.
+	// directory's modification time: that is a write too. On a filesystem with
+	// one-second modification times (HFS+, ext3) such a write in the same
+	// second as this reading is missed; APFS and ext4 keep nanoseconds.
 	before := modTime(t, own)
 
 	var stop atomic.Bool
@@ -108,6 +110,8 @@ func TestValidateNeverWritesIntoAProtectedPlaceWhileAComponentIsSwapped(t *testi
 
 	left := probesIn(t, own)
 	switch {
+	case accepted == 0 && len(left) == 0 && modTime(t, own).Equal(before):
+		t.Errorf("none of %d calls was accepted, so the writability check was never reached and the race measured nothing", calls)
 	case len(left) > 0:
 		t.Errorf("after %d calls (%d accepted), Validate left %d probe(s) in the protected directory %s: %v",
 			calls, accepted, len(left), own, left)
